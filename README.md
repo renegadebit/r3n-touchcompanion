@@ -2,19 +2,40 @@
 
 <img src="assets/touchcompanion.png" alt="R3N TouchCompanion icon" width="128">
 
-**A lightweight, customisable touchscreen control overlay for Windows games, with ready-made controls for Disco Elysium: The Final Cut.**
+**A lightweight, customisable touchscreen control overlay for Windows games and desktop apps, with ready-made controls for Disco Elysium: The Final Cut.**
 
-R3N TouchCompanion puts round, finger-friendly buttons over games that expect a
-keyboard and mouse. Add key presses, hold or toggle actions and mouse-wheel
+R3N TouchCompanion puts round, finger-friendly buttons over games and apps that
+expect a keyboard and mouse or have awkward touchscreen controls. Add key presses, hold or toggle actions and mouse-wheel
 controls, then drag the buttons wherever your thumbs rest. Create your own
-game layouts and named themes, with your choice of icons, colours and opacity.
+layouts for games, art and drawing apps, and other desktop software, with named
+themes and your choice of icons, colours and opacity.
 
-It runs on your Windows touchscreen device alongside a game or streaming client,
+It runs on your Windows touchscreen device alongside an app, game or streaming client,
 without taking keyboard focus away from it. **Tested and working on a Windows tablet.**
 
 ![R3N TouchCompanion in action over Disco Elysium, showing the app-icon hub and illustrated touch controls](docs/images/touchcompanion-in-action.png)
 
 *TouchCompanion in action with the included Disco Elysium layout.*
+
+## Art, drawing and other desktop apps
+
+TouchCompanion can also put shortcut buttons beside your canvas or workspace in
+apps that are difficult to use with touch alone. Build a layout around the
+shortcuts your app supports, for example:
+
+- **Undo, redo and save** without reaching for a keyboard.
+- **Tool switching and brush-size shortcuts** beside your drawing hand.
+- **Modifier keys** such as Shift, Ctrl, Alt or Space, held while using another control or toggled until you tap again.
+- **Mouse-wheel controls** for apps that use the wheel to zoom or scroll.
+
+Choose **New game** in the hub menu to create a layout for an app, give it the
+app's name, and add its shortcuts. The same editor and themes work for both games
+and apps; the menu currently calls these layouts "games".
+
+These buttons send existing keyboard shortcuts and mouse-wheel input. The
+drawing app still handles drawing, pen input and gestures. Art and drawing app
+layouts haven't been tested yet; behaviour depends on the target app's shortcuts
+and how it handles input.
 
 ## Disco Elysium layout included
 
@@ -28,20 +49,20 @@ that are awkward to reach with touch alone:
 
 You can add your own buttons for other keys, such as the journal (J) or inventory (I), and drag every button to wherever your thumbs rest.
 
-## Local play or Steam Remote Play
+## Local apps, games or Steam Remote Play
 
-TouchCompanion always runs on the Windows tablet you're touching. It sends key presses and mouse-wheel input to whichever window is in front: the game itself, or the window showing a stream.
+TouchCompanion always runs on the Windows touchscreen device you're touching. It sends key presses and mouse-wheel input to whichever window is in front: a desktop app, a local game, or the window showing a stream.
 
-- **Local play.** Run TouchCompanion alongside the game on your Windows tablet.
+- **Local apps and games.** Run TouchCompanion alongside the app or game on your Windows tablet.
 - **Steam Remote Play (tested).** Disco Elysium: The Final Cut has also been tested streamed from a PC to a Windows tablet. TouchCompanion runs on the tablet receiving the stream, and its buttons work in the game.
 
-Other games and other streaming clients haven't been tested. TouchCompanion isn't tied to Disco Elysium, so you can make a layout for any Windows game. Some games or clients may handle synthetic input differently.
+Other apps, games and streaming clients haven't been tested. TouchCompanion isn't tied to Disco Elysium, so you can create layouts for other Windows software. Some apps, games or clients may handle synthetic input differently.
 
 ## Get it
 
 1. Download **`TouchCompanion-Setup-<version>.exe`** from the [latest release](https://github.com/renegadebit/r3n-touchcompanion/releases/latest) and run it. It installs for your Windows account only, so it doesn't need admin rights. It adds a Start menu shortcut and, if you want, a desktop shortcut.
-2. Start the game, or the Steam Remote Play stream, in **borderless or windowed** mode. Exclusive fullscreen can hide overlays.
-3. Open **R3N TouchCompanion** and **tap the game once** so it has keyboard focus, then use the buttons.
+2. Open your app, game or stream. For games, use **borderless or windowed** mode; exclusive fullscreen can hide overlays.
+3. Open **R3N TouchCompanion** and **tap the target app, game or stream once** so it has keyboard focus, then use the buttons.
 
 The download isn't code-signed, so Windows SmartScreen may warn you the first time. Choose **More info → Run anyway** if you trust it, or build it yourself from the source below. To remove it, go to **Settings → Apps → Installed apps**. Your layouts in `%LOCALAPPDATA%\TouchCompanion` are kept.
 
@@ -52,9 +73,9 @@ The download isn't code-signed, so Windows SmartScreen may warn you the first ti
 ## Features
 
 - **Buttons as circles.** Each button is its own see-through circle that you drag into place. You can hold one while tapping another.
-- **Never steals focus.** The game or stream keeps keyboard focus while you tap.
-- **Per-game layouts.** Each game is a folder with a JSON file and its images, easy to share or edit by hand.
-- **Editors built in.** Set up games, buttons, keys, icons and the theme inside the app.
+- **Never steals focus.** The app, game or stream keeps keyboard focus while you tap.
+- **Layouts for games and apps.** Each layout is a folder with a JSON file and its images, easy to share or edit by hand.
+- **Editors built in.** Set up layouts, buttons, keys, icons and the theme inside the app.
 - **Custom themes.** Choose R3N Stealth (default), R3N or Classic, or create, name and edit your own themes with colours, font, size and opacity.
 - **Disco Elysium layout included.** Highlight, Pause and zoom buttons with icons, placed clear of the game's own HUD.
 
@@ -80,7 +101,7 @@ own position instead. Existing saved layouts keep their positions.
 | Controls on | Turns all buttons on or off. Turning them off releases any held keys. |
 | Edit layout | Drag circles to place them; positions save as you go. Tap a circle to edit it. |
 | Hide buttons | Hides everything except the hub. |
-| Switch game / Edit this game / New game | Manage the game layouts. |
+| Switch game / Edit this game / New game | Manage layouts for games or desktop apps. |
 | Reload game files | Picks up changes made to the JSON files by hand. |
 | Open game folder | Opens the current game's folder. |
 | Theme... | Opens the theme editor. |
@@ -108,13 +129,13 @@ Per-button colours in the game editor still override the theme.
 | Tap | Presses the key once when you lift your finger. |
 | Hold | Holds the key down while your finger stays on the circle. |
 | Toggle | The first tap holds the key down (the circle lights up); the next tap releases it. |
-| Wheel up / down | Sends one mouse-wheel notch at the centre of the game window. |
+| Wheel up / down | Sends one mouse-wheel notch at the centre of the target app or game window. |
 
 Keys use names such as `J`, `Tab`, `Escape`, `Space`, `F5`, `1` or `Up`, or combinations such as `Ctrl+S` or `Alt+Enter`. In the game editor you can pick a key from the list, type it, or choose **Press key...** and press it on a keyboard.
 
-## Game layouts
+## Game and app layouts
 
-Layouts are stored per user, in `%LOCALAPPDATA%\TouchCompanion\games\`. Each game has its own folder:
+Layouts for both games and apps are stored per user, in `%LOCALAPPDATA%\TouchCompanion\games\`. Each layout has its own folder:
 
 ```
 games\
@@ -162,13 +183,13 @@ The active theme, your named custom themes, the hub position, the active game an
 
 ## Troubleshooting
 
-- **Buttons do nothing.** Tap the game first. Keys go to whichever window is in front, and TouchCompanion never takes focus away from it.
-- **Game runs as administrator.** A normal app can't send input to an elevated window. Run both normally.
+- **Buttons do nothing.** Tap the target app or game first. Keys go to whichever window is in front, and TouchCompanion never takes focus away from it.
+- **App or game runs as administrator.** TouchCompanion can't send input to an elevated window when running normally. Run both normally.
 - **Keys don't reach the game through a stream.** Run TouchCompanion on the tablet that receives the stream, not on the PC running the game, and tap the stream window so it's in front. Steam Remote Play with Disco Elysium has been tested. If another client ignores the keys, try `"useScanCodes": false`.
 - **Overlay hidden.** Switch the game to borderless or windowed mode.
 - **A key seems stuck.** Toggled keys are released when you turn controls off, switch window, switch game, lock the PC or close the app. If the app is force-closed, press the key on a keyboard.
 
-TouchCompanion sends standard Windows input (`SendInput`). It makes no claim of compatibility with anti-cheat software, and it's intended for single-player games.
+TouchCompanion sends standard Windows input (`SendInput`). For gaming, it's intended for single-player games and makes no claim of compatibility with anti-cheat software.
 
 ## Building from source
 

@@ -402,11 +402,11 @@ namespace TouchCompanion
 
         internal GameButton(Overlay o, ButtonDef def, int index) : base(o) { Def = def; Index = index; Id = "button" + index; Text = def.Label; Name = "[" + def.Label + "]"; }
 
-        protected override double FracX { get { return Def.X; } }
-        protected override double FracY { get { return Def.Y; } }
+        protected override double FracX { get { return Def.Position(true, Screen.PrimaryScreen.Bounds.Width, Dpi); } }
+        protected override double FracY { get { return Def.Position(false, Screen.PrimaryScreen.Bounds.Height, Dpi); } }
         protected override int LogicalSize { get { return Def.Size; } }
         protected override bool CanDrag { get { return overlay.EditMode; } }
-        protected override void StorePosition(double x, double y) { Def.X = x; Def.Y = y; overlay.ButtonMoved(); }
+        protected override void StorePosition(double x, double y) { Def.MoveTo(x, y); overlay.ButtonMoved(); }
         protected override void OnPress() { overlay.ButtonDown(this); }
         protected override void OnRelease(bool inside, bool moved) { overlay.ButtonUp(this, inside, moved); }
         protected override void OnCancel() { overlay.ButtonCancel(this); }

@@ -417,6 +417,7 @@ namespace TouchCompanion
             if (b == null) return;
             ButtonDef c = b.Clone();
             c.Label = b.Label + " copy"; c.X = b.X - 0.04;
+            c.TopRightAnchor = false;
             int i = list.SelectedIndex + 1;
             Game.Buttons.Insert(i, c);
             RefreshList();

@@ -4,7 +4,7 @@
   "useScanCodes": true,
   "buttons": [
     { "label": "Highlight", "action": "toggle", "key": "Tab", "x": 0.0365, "y": 0.4375, "size": 76, "icon": "icons/highlight.png", "tint": false, "showLabel": false },
-    { "label": "Pause", "action": "tap", "key": "Escape", "x": 0.969, "y": 0.039, "size": 76, "icon": "icons/pause.png", "tint": false, "showLabel": false },
+    { "label": "Pause", "action": "tap", "key": "Escape", "x": 0.969, "y": 0.039, "size": 76, "anchor": "topRight", "icon": "icons/pause.png", "tint": false, "showLabel": false },
     { "label": "Zoom +", "action": "wheelUp", "x": 0.0365, "y": 0.3125, "size": 76, "icon": "icons/zoom-in.png", "tint": false, "showLabel": false },
     { "label": "Zoom -", "action": "wheelDown", "x": 0.0365, "y": 0.5625, "size": 76, "icon": "icons/zoom-out.png", "tint": false, "showLabel": false }
   ]

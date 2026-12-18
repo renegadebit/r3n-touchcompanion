@@ -90,6 +90,20 @@ namespace TouchCompanion
                 Check(Math.Abs(defaults.HubPosition(false, 1080, 80, 1.5f) * 1080 - 60 - 24) < 0.001, "Default top padding does not scale with DPI/theme size");
                 defaults.HubPositionSet = true; defaults.HubX = 0.25; defaults.HubY = 0.4;
                 Check(defaults.HubPosition(true, 1920, 64, 1f) == 0.25 && defaults.HubPosition(false, 1080, 64, 1f) == 0.4, "Saved hub position was overridden");
+                ButtonDef pause = GameDef.DiscoElysium().Buttons.Find(delegate(ButtonDef b) { return b.Label == "Pause"; });
+                foreach (float dpi in new float[] { 1f, 1.5f, 2f })
+                {
+                    double rightGap = 1920 - pause.Position(true, 1920, dpi) * 1920 - pause.Size * dpi / 2;
+                    double topGap = pause.Position(false, 1080, dpi) * 1080 - pause.Size * dpi / 2;
+                    Check(Math.Abs(rightGap - 16 * dpi) < 0.001 && Math.Abs(topGap - 16 * dpi) < 0.001, "Pause padding does not match the hub at this DPI");
+                }
+                ButtonDef restoredPause = ButtonDef.FromJson(Json.Parse(Json.Write(pause.ToJson())));
+                Check(restoredPause.TopRightAnchor, "Pause anchor did not survive saving");
+                restoredPause.MoveTo(0.8, 0.2);
+                ButtonDef movedPause = ButtonDef.FromJson(Json.Parse(Json.Write(restoredPause.ToJson())));
+                Check(!movedPause.TopRightAnchor && movedPause.Position(true, 1920, 2f) == 0.8 && movedPause.Position(false, 1080, 2f) == 0.2, "Dragged Pause position was overridden");
+                ButtonDef legacyPause = ButtonDef.FromJson(Json.Parse("{\"x\":0.969,\"y\":0.039}"));
+                Check(!legacyPause.TopRightAnchor && legacyPause.Position(true, 1920, 1f) == 0.969, "Legacy button position was overridden");
                 File.Delete(path);
                 Console.WriteLine("Passed " + checks + " theme checks.");
                 return 0;

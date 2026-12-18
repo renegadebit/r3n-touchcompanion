@@ -69,7 +69,11 @@ for generation prompts and how to apply the new icons to an existing saved layou
 
 The **app icon** in the top-left corner is the hub. On first run, it starts with a
 16-pixel gap from the top and left edges (scaled with Windows display scaling).
-Drag it to move it, or tap it to open the menu. Your saved position is kept:
+Drag it to move it, or tap it to open the menu. Your saved position is kept.
+
+The included Disco Elysium layout places Pause 16 logical pixels from the top
+and right edges, matching the hub's default padding. Dragging Pause saves your
+own position instead. Existing saved layouts keep their positions.
 
 | Menu item | What it does |
 | --- | --- |
@@ -131,7 +135,7 @@ On first run, each layout in the `games` folder next to the exe is copied into y
   "useScanCodes": true,
   "buttons": [
     { "label": "Highlight", "action": "toggle", "key": "Tab", "x": 0.0365, "y": 0.4375, "size": 76, "icon": "icons/highlight.png", "tint": false },
-    { "label": "Pause", "action": "tap", "key": "Escape", "x": 0.969, "y": 0.039, "size": 76 },
+    { "label": "Pause", "action": "tap", "key": "Escape", "x": 0.969, "y": 0.039, "size": 76, "anchor": "topRight" },
     { "label": "Zoom +", "action": "wheelUp", "x": 0.0365, "y": 0.3125, "size": 76 }
   ]
 }
@@ -143,6 +147,7 @@ On first run, each layout in the `games` folder next to the exe is copied into y
 | `key` | The key or combination to send (not used by the wheel actions). |
 | `x`, `y` | The circle's centre as a fraction of the primary screen, from 0 to 1. Layouts keep their place when the resolution changes. |
 | `size` | Diameter in pixels at 100% display scaling, from 36 to 240. |
+| `anchor` | Optional `topRight` keeps the button 16 logical pixels from the top and right edges until you drag it. Otherwise `x` and `y` set its position. |
 | `icon` | Optional image path relative to the game folder: PNG, JPG, BMP, GIF or ICO. If it's missing, the label is shown instead. |
 | `tint` | `true` (default) recolours the image to the text colour; use it for single-colour glyphs. Set it to `false` for full-colour pictures. |
 | `showLabel` | Shows the label in small text under the image. |

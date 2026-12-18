@@ -172,10 +172,28 @@ namespace TouchCompanion
         internal string Icon = "";          // image path relative to the game folder (absolute until the game is saved)
         internal bool IconTint = true;      // recolour the image with the text colour (for single-colour glyphs)
         internal bool ShowLabel;            // show the label under the image
+        internal bool TopRightAnchor;      // default placement; dragging switches back to x/y
         internal bool HasIcon { get { return !string.IsNullOrEmpty(Icon); } }
 
         internal bool UsesKey { get { return Action == ButtonAction.Tap || Action == ButtonAction.Hold || Action == ButtonAction.Toggle; } }
         internal ButtonDef Clone() { return (ButtonDef)MemberwiseClone(); }
+
+        internal static double EdgePosition(int screenExtent, int size, float dpi)
+        {
+            return (size / 2.0 + 16) * dpi / Math.Max(1, screenExtent);
+        }
+
+        internal double Position(bool horizontal, int screenExtent, float dpi)
+        {
+            if (!TopRightAnchor) return horizontal ? X : Y;
+            double inset = EdgePosition(screenExtent, Size, dpi);
+            return horizontal ? 1 - inset : inset;
+        }
+
+        internal void MoveTo(double x, double y)
+        {
+            X = x; Y = y; TopRightAnchor = false;
+        }
 
         internal static string ActionName(ButtonAction a)
         {
@@ -209,6 +227,7 @@ namespace TouchCompanion
             o.Add("x", Math.Round(X, 4));
             o.Add("y", Math.Round(Y, 4));
             o.Add("size", Size);
+            if (TopRightAnchor) o.Add("anchor", "topRight");
             if (Fill.HasValue) o.Add("fill", ColorText.ToHex(Fill.Value));
             if (TextColor.HasValue) o.Add("text", ColorText.ToHex(TextColor.Value));
             if (!string.IsNullOrEmpty(Icon))
@@ -229,6 +248,7 @@ namespace TouchCompanion
             b.X = Clamp(JRead.Num(d, "x", 0.5), -2, 3);
             b.Y = Clamp(JRead.Num(d, "y", 0.5), -2, 3);
             b.Size = (int)Clamp(JRead.Num(d, "size", 76), 36, 240);
+            b.TopRightAnchor = string.Equals(JRead.Str(d, "anchor", ""), "topRight", StringComparison.OrdinalIgnoreCase);
             Color c;
             if (ColorText.TryParse(JRead.Str(d, "fill", null), out c)) b.Fill = c;
             if (ColorText.TryParse(JRead.Str(d, "text", null), out c)) b.TextColor = c;
@@ -462,6 +482,7 @@ namespace TouchCompanion
             g.Notes = "Use borderless or windowed mode. Tap the game once so it has keyboard focus.";
             Add(g, "Highlight", ButtonAction.Toggle, "Tab", 0.0365, 0.4375);
             Add(g, "Pause", ButtonAction.Tap, "Escape", 0.969, 0.039);
+            g.Buttons[g.Buttons.Count - 1].TopRightAnchor = true;
             Add(g, "Zoom +", ButtonAction.WheelUp, "", 0.0365, 0.3125);
             Add(g, "Zoom -", ButtonAction.WheelDown, "", 0.0365, 0.5625);
             return g;
@@ -629,7 +650,7 @@ namespace TouchCompanion
         {
             if (HubPositionSet) return horizontal ? HubX : HubY;
             // 16 logical pixels of padding, independent of resolution, scaling or theme size.
-            return (hubSize / 2.0 + 16) * dpi / Math.Max(1, screenExtent);
+            return ButtonDef.EdgePosition(screenExtent, hubSize, dpi);
         }
 
         internal static AppSettings Load()

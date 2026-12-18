@@ -23,5 +23,5 @@ under the project's GPL-3.0-or-later license.
 Existing layouts are personal copies and are not overwritten by updates. To
 use this artwork in an existing layout, copy the four bundled PNGs into that
 layout's `icons` folder, then untick image tinting for those buttons in the
-game editor and reload the game files. Button positions and keys can stay as
+layout editor and reload the game files. Button positions and keys can stay as
 they are.

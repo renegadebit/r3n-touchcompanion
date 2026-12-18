@@ -265,7 +265,7 @@ namespace TouchCompanion
     {
         internal const string JsonName = "game.json", IconFolder = "icons";
         internal string Folder;     // folder name under games\, e.g. "disco-elysium-the-final-cut"; null until first saved
-        internal string Name = "New game", Notes = "";
+        internal string Name = "New game / app", Notes = "";
         internal bool UseScanCodes = true;
         internal List<ButtonDef> Buttons = new List<ButtonDef>();
 

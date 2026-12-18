@@ -173,7 +173,7 @@ namespace TouchCompanion
         private bool loading, capturing;
         private static readonly string[] ActionNames = { "Tap key", "Hold key (while touched)", "Toggle key (on / off)", "Mouse wheel up", "Mouse wheel down" };
 
-        internal GameEditor(Overlay o, GameDef game, int select) : base(o, game.Folder == null ? "New game" : "Edit game")
+        internal GameEditor(Overlay o, GameDef game, int select) : base(o, game.Folder == null ? "Add game / app" : "Edit game / app")
         {
             Game = game; isNew = game.Folder == null;
 
@@ -187,7 +187,7 @@ namespace TouchCompanion
             TableLayoutPanel head = UiKit.Grid(SizeType.AutoSize, SizeType.Percent, SizeType.AutoSize);
             nameBox.Text = game.Name; nameBox.Dock = DockStyle.Fill; nameBox.Margin = new Padding(4, 6, 12, 8);
             scanBox.Text = "Send scan codes"; scanBox.Checked = game.UseScanCodes; scanBox.AutoSize = true; scanBox.Anchor = AnchorStyles.Left;
-            head.Controls.Add(UiKit.Lbl("Game name"), 0, 0); head.Controls.Add(nameBox, 1, 0); head.Controls.Add(scanBox, 2, 0);
+            head.Controls.Add(UiKit.Lbl("Game / app name"), 0, 0); head.Controls.Add(nameBox, 1, 0); head.Controls.Add(scanBox, 2, 0);
             root.Controls.Add(head, 0, 0); root.SetColumnSpan(head, 2);
 
             // Left: list of buttons.
@@ -240,7 +240,7 @@ namespace TouchCompanion
             // Footer.
             TableLayoutPanel foot = UiKit.Grid(SizeType.AutoSize, SizeType.Percent, SizeType.AutoSize, SizeType.AutoSize);
             Button save = UiKit.Btn("Save", delegate { SaveGame(); }); save.Tag = "primary";
-            foot.Controls.Add(UiKit.Btn(isNew ? "Discard" : "Delete game...", delegate { DeleteGame(); }), 0, 0);
+            foot.Controls.Add(UiKit.Btn(isNew ? "Discard" : "Delete layout...", delegate { DeleteGame(); }), 0, 0);
             foot.Controls.Add(new Label { AutoSize = true }, 1, 0);
             foot.Controls.Add(UiKit.Btn("Cancel", delegate { DialogResult = DialogResult.Cancel; }), 2, 0);
             foot.Controls.Add(save, 3, 0);
@@ -386,7 +386,7 @@ namespace TouchCompanion
             keyBox.Enabled = usesKey; captureBtn.Enabled = usesKey;
             keyHint.ForeColor = UiKit.Hint;
             if (b == null) { keyHint.Text = ""; return; }
-            if (!usesKey) { keyHint.Text = "Sends one mouse-wheel notch at the centre of the game window."; return; }
+            if (!usesKey) { keyHint.Text = "Sends one mouse-wheel step at the centre of the app or game window."; return; }
             Keys[] keys; string error;
             if (!KeyChord.TryParse(b.Key, out keys, out error))
             {
@@ -474,7 +474,7 @@ namespace TouchCompanion
         private void SaveGame()
         {
             string name = nameBox.Text.Trim();
-            if (name.Length == 0) { Warn("Give the game a name."); nameBox.Focus(); return; }
+            if (name.Length == 0) { Warn("Give the game or app a name."); nameBox.Focus(); return; }
             for (int i = 0; i < Game.Buttons.Count; i++)
             {
                 ButtonDef b = Game.Buttons[i];
@@ -489,7 +489,7 @@ namespace TouchCompanion
             Game.Name = name;
             Game.UseScanCodes = scanBox.Checked;
             try { Game.Save(); }
-            catch (Exception e) { Warn("Could not save the game file:\n" + e.Message); return; }
+            catch (Exception e) { Warn("Could not save the layout:\n" + e.Message); return; }
             DialogResult = DialogResult.OK;
         }
 

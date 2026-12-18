@@ -208,7 +208,7 @@ namespace TouchCompanionSetup
             Type t = shortcut.GetType();
             t.InvokeMember("TargetPath", BindingFlags.SetProperty, null, shortcut, new object[] { target });
             t.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, shortcut, new object[] { workingDir });
-            t.InvokeMember("Description", BindingFlags.SetProperty, null, shortcut, new object[] { "Touchscreen buttons for Windows games" });
+            t.InvokeMember("Description", BindingFlags.SetProperty, null, shortcut, new object[] { "Touchscreen buttons for Windows games and apps" });
             t.InvokeMember("IconLocation", BindingFlags.SetProperty, null, shortcut, new object[] { target + ",0" });
             t.InvokeMember("Save", BindingFlags.InvokeMethod, null, shortcut, null);
         }
@@ -311,7 +311,7 @@ namespace TouchCompanionSetup
             layout.Controls.Add(heading);
 
             Label info = new Label();
-            info.Text = "Touchscreen buttons for Windows games, with a ready-made layout for Disco Elysium: The Final Cut.\n\n"
+            info.Text = "Touchscreen buttons for Windows games and apps, with a ready-made layout for Disco Elysium: The Final Cut.\n\n"
                 + "It installs for your Windows account only, so no administrator rights are needed.";
             info.AutoSize = true;
             info.MaximumSize = new Size(width, 0);
@@ -412,7 +412,7 @@ namespace TouchCompanionSetup
                 try { Process.Start(start); } catch (Exception) { }
             }
             MessageBox.Show(this, Setup.Product + " is installed. You'll find it in the Start menu.\n\n"
-                + "Start your game in borderless or windowed mode and tap it once before using the buttons.",
+                + "Open your app or game and tap it once before using the buttons. For games, use borderless or windowed mode.",
                 Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
             Close();
         }

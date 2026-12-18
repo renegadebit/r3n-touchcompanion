@@ -53,7 +53,7 @@ namespace TouchCompanion
             SystemEvents.PowerModeChanged += PowerChanged;
             SystemEvents.DisplaySettingsChanged += DisplayChanged;
             Application.ApplicationExit += delegate { input.ReleaseAll(); };
-            Notice(loadProblem ?? (Game.Name + "\nTap the game first, then use the buttons.\nTap the app icon for the menu, drag it to move it."));
+            Notice(loadProblem ?? (Game.Name + "\nTap the app or game first, then use the buttons.\nTap the app icon for the menu, drag it to move it."));
         }
 
         // ---------- games ----------
@@ -105,7 +105,7 @@ namespace TouchCompanion
         {
             LoadGames(Settings.ActiveGame);
             BuildButtons(); SaveSettings();
-            Notice(loadProblem ?? "Reloaded " + games.Count + (games.Count == 1 ? " game" : " games"));
+            Notice(loadProblem ?? "Reloaded " + games.Count + (games.Count == 1 ? " layout" : " layouts"));
         }
 
         // ---------- button events (called by the circles) ----------
@@ -137,7 +137,7 @@ namespace TouchCompanion
             IntPtr target = Native.GetForegroundWindow();
             uint pid;
             Native.GetWindowThreadProcessId(target, out pid);
-            if (target == IntPtr.Zero || pid == (uint)processId) { Notice("Tap the game first so it has focus"); return false; }
+            if (target == IntPtr.Zero || pid == (uint)processId) { Notice("Tap the app or game first so it has focus"); return false; }
             if (input.Target != target) input.ReleaseAll();
             input.Target = target; input.Error = "";
             return true;
@@ -222,7 +222,7 @@ namespace TouchCompanion
                 new Point(v.Left + v.Width / 2, v.Top + v.Height / 3)
             };
             foreach (Point p in spots) if (!OverOverlay(p)) { input.Wheel(delta, p); return; }
-            Notice("Move buttons away from the centre of the game to zoom");
+            Notice("Move buttons away from the centre of the app or game window to use the wheel");
         }
 
         private bool OverOverlay(Point p)
@@ -309,7 +309,7 @@ namespace TouchCompanion
             Item(m.Items, "Hide buttons", Settings.ButtonsHidden, ToggleHidden);
             m.Items.Add(new ToolStripSeparator());
 
-            ToolStripMenuItem sw = Item(m.Items, "Switch game", false, null);
+            ToolStripMenuItem sw = Item(m.Items, "Switch game / app", false, null);
             ToolStripDropDownMenu sub = (ToolStripDropDownMenu)sw.DropDown;
             sub.Renderer = renderer; sub.Font = m.Font; sub.ShowImageMargin = false; sub.ShowCheckMargin = true;
             foreach (GameDef g in games)
@@ -317,10 +317,10 @@ namespace TouchCompanion
                 GameDef target = g;
                 Item(sw.DropDownItems, g.Name, g == Game, delegate { SwitchGame(target); });
             }
-            Item(m.Items, "Edit this game...", false, delegate { OpenGameEditor(Game, -1); });
-            Item(m.Items, "New game...", false, delegate { OpenGameEditor(new GameDef(), -1); });
-            Item(m.Items, "Reload game files", false, Reload);
-            Item(m.Items, "Open game folder", false, delegate
+            Item(m.Items, "Edit game / app...", false, delegate { OpenGameEditor(Game, -1); });
+            Item(m.Items, "Add game / app...", false, delegate { OpenGameEditor(new GameDef(), -1); });
+            Item(m.Items, "Reload layouts", false, Reload);
+            Item(m.Items, "Open layout folder", false, delegate
             {
                 string dir = Game.FolderPath != null && System.IO.Directory.Exists(Game.FolderPath) ? Game.FolderPath : Paths.Games;
                 try { Process.Start("explorer.exe", "\"" + dir + "\""); } catch (Exception e) { Notice(e.Message); }

@@ -18,7 +18,7 @@ without taking keyboard focus away from it. **Tested and working on a Windows ta
 ## Art, drawing and other desktop apps
 
 Add touch buttons for shortcuts such as undo, save, tool switching and zoom in
-apps that are awkward to use with touch alone. Choose **New game** to create a
+apps that are awkward to use with touch alone. Choose **Add game / app** to create a
 layout for an app and add its shortcuts. Drawing apps haven't been tested yet.
 
 ## Disco Elysium layout included
@@ -67,9 +67,9 @@ The **app icon** in the top-left corner opens the hub menu. Drag it to move it.
 | Controls on | Turns all buttons on or off. Turning them off releases any held keys. |
 | Edit layout | Drag circles to place them; positions save as you go. Tap a circle to edit it. |
 | Hide buttons | Hides everything except the hub. |
-| Switch game / Edit this game / New game | Manage layouts for games or desktop apps. |
-| Reload game files | Picks up changes made to the JSON files by hand. |
-| Open game folder | Opens the current game's folder. |
+| Switch game / app · Edit game / app · Add game / app | Manage layouts for games or desktop apps. |
+| Reload layouts | Reloads your saved layouts. |
+| Open layout folder | Opens the current layout folder. |
 | Theme... | Opens the theme editor. |
 
 A tray icon opens the same menu, in case the hub ends up out of reach.
@@ -94,7 +94,7 @@ Choose a key or shortcut such as `Tab`, `Escape` or `Ctrl+S` in the editor, or u
 ## Sharing layouts
 
 Layouts are saved in `%LOCALAPPDATA%\TouchCompanion\games\`. To share one, zip
-its folder. To install one, copy its folder there and choose **Reload game files**.
+its folder. To install one, copy its folder there and choose **Reload layouts**.
 
 You can create and edit layouts inside the app. For hand-editing JSON, see the
 [layout file reference](https://github.com/renegadebit/r3n-touchcompanion/blob/main/docs/layout-format.md).

@@ -13,7 +13,7 @@ games\
       zoom-out.png
 ```
 
-On first run, each layout in the `games` folder next to the exe is copied into your library once. To share a layout, zip its folder. To install someone else's layout, put the folder in your library and choose **Reload game files**.
+On first run, each layout in the `games` folder next to the exe is copied into your library once. To share a layout, zip its folder. To install someone else's layout, put the folder in your library and choose **Reload layouts**.
 
 ```json
 {

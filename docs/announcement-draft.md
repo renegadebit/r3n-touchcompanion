@@ -8,7 +8,7 @@ It's a free, open-source (GPL-3.0) touchscreen overlay for Windows games. It put
 
 I've tested it with Disco Elysium streamed from my PC through Steam Remote Play. TouchCompanion runs on the tablet that receives the stream, and the buttons work in the game. It should also work with the game running directly on the tablet, but I haven't tested that myself yet, and I haven't tried other games or streaming apps.
 
-There's no prebuilt download yet. You build it by double-clicking `Build.bat`, which needs nothing beyond Windows 10 or 11.
+There's a small installer on the GitHub releases page. It installs for your account only and doesn't need admin rights. It isn't code-signed, so SmartScreen may warn you the first time. There's also a portable zip, or you can build it from source.
 
 https://github.com/renegadebit/r3n-touchcompanion
 

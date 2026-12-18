@@ -21,13 +21,15 @@ Other games and other streaming clients haven't been tested. TouchCompanion isn'
 
 ## Get it
 
-There's no prebuilt download yet. Building it takes one double-click and needs nothing beyond Windows 10 or 11: no SDK, Visual Studio, runtime, installer or admin rights.
+1. Download **`TouchCompanion-Setup-<version>.exe`** from the [latest release](https://github.com/renegadebit/r3n-touchcompanion/releases/latest) and run it. It installs for your Windows account only, so it doesn't need admin rights. It adds a Start menu shortcut and, if you want, a desktop shortcut.
+2. Start the game, or the Steam Remote Play stream, in **borderless or windowed** mode. Exclusive fullscreen can hide overlays.
+3. Open **R3N TouchCompanion** and **tap the game once** so it has keyboard focus, then use the buttons.
 
-1. Download this repository (**Code → Download ZIP**) or clone it, and extract it somewhere you can write to.
-2. Double-click `Build.bat`. It creates `TouchCompanion.exe` with the C# compiler that's included in the Windows .NET Framework.
-3. Start the game, or the Steam Remote Play stream, in **borderless or windowed** mode. Exclusive fullscreen can hide overlays.
-4. Run `TouchCompanion.exe`. Keep the `games` folder next to it: it holds the bundled Disco Elysium layout.
-5. **Tap the game once** so it has keyboard focus, then use the buttons.
+The download isn't code-signed, so Windows SmartScreen may warn you the first time. Choose **More info → Run anyway** if you trust it, or build it yourself from the source below. To remove it, go to **Settings → Apps → Installed apps**. Your layouts in `%LOCALAPPDATA%\TouchCompanion` are kept.
+
+**Without the installer:** the same release has `TouchCompanion-<version>.zip`. Extract it anywhere and run `TouchCompanion.exe`, keeping the `games` folder next to it.
+
+**Build it yourself:** download this repository (**Code → Download ZIP**), extract it, and double-click `Build.bat`. It needs nothing beyond Windows 10 or 11.
 
 ## Features
 
@@ -131,7 +133,11 @@ TouchCompanion sends standard Windows input (`SendInput`). It makes no claim of 
 You need Windows with the .NET Framework 4.x, which is built into Windows 10 and 11. No SDK or Visual Studio is required.
 
 - `Build.bat` compiles `src\*.cs` into `TouchCompanion.exe` with the framework's own C# compiler (`csc.exe`).
-- `Package.bat` builds the app and creates `dist\TouchCompanion-<version>.zip`, containing the exe, the `games` folder, this README and the license. Attach the zip to a GitHub release. Keep the version in `Package.bat` and `src\AssemblyInfo.cs` in step.
+- `Package.bat` builds the app and creates the two release files in `dist\`:
+  - `TouchCompanion-<version>.zip`: the exe, the `games` folder, this README and the license.
+  - `TouchCompanion-Setup-<version>.exe`: a per-user installer built from `installer\Setup.cs`, with the zip embedded.
+
+  The version comes from `src\AssemblyInfo.cs`. Attach both files to a GitHub release. `Setup.exe /silent` installs without prompts, and `Uninstall.exe /uninstall /silent` removes it.
 
 | File | Contents |
 | --- | --- |
@@ -142,6 +148,7 @@ You need Windows with the .NET Framework 4.x, which is built into Windows 10 and
 | `src\Model.cs` | Games, buttons, themes, settings and key-name parsing |
 | `src\Editors.cs` | Game editor and theme editor |
 | `src\Json.cs` | Small JSON reader/writer |
+| `installer\Setup.cs` | Installer and uninstaller (no admin rights, Start menu shortcut, Settings → Apps entry) |
 
 ## License
 

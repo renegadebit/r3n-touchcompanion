@@ -2,7 +2,7 @@
 
 <img src="assets/touchcompanion.png" alt="R3N TouchCompanion icon" width="128">
 
-**A lightweight, customisable touchscreen control overlay for Windows games.**
+**A lightweight, customisable touchscreen control overlay for Windows games, with ready-made controls for Disco Elysium: The Final Cut.**
 
 R3N TouchCompanion puts round, finger-friendly buttons over games that expect a
 keyboard and mouse. Add key presses, hold or toggle actions and mouse-wheel

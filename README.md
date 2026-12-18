@@ -1,0 +1,132 @@
+# TouchCompanion
+
+Floating touchscreen buttons for Windows games. TouchCompanion puts round, see-through buttons over a game that wasn't built for touch. Each button sends a key, a held key, a toggle or a mouse-wheel notch. Place the buttons wherever your thumbs rest, give them icons, and keep a separate layout for each game.
+
+It runs on the .NET Framework built into Windows 10 and 11. There's nothing to install: no runtime, no admin rights, no network access and no other libraries.
+
+- **Buttons as circles.** Each button is its own circle that you drag into place. You can hold one while tapping another.
+- **Per-game layouts.** Each game is a folder with a JSON file and its images, easy to share or edit by hand.
+- **Editors built in.** Set up games, buttons, keys, icons and the theme inside the app.
+- **Never steals focus.** The game keeps keyboard focus while you tap.
+- **Themes.** Choose R3N Stealth (default), R3N or Classic, or set your own colours, font, size and opacity.
+- **Disco Elysium included.** A ready-made Disco Elysium: The Final Cut layout ships with the app.
+
+> TouchCompanion is an independent project. It isn't affiliated with or endorsed by any game developer or publisher. Game names are used only to identify the layouts.
+
+## Quick start
+
+1. Download the latest `TouchCompanion-x.y.z.zip` from [Releases](https://github.com/renegadebit/r3n-touchcompanion/releases) and extract it anywhere you can write to.
+2. Start your game in **borderless or windowed** mode. Exclusive fullscreen can hide overlays.
+3. Run `TouchCompanion.exe`. Keep the `games` folder next to it: it holds the bundled layouts.
+4. **Tap the game once** so it has keyboard focus, then use the buttons.
+
+Windows may warn that the program is unrecognised, because the executable isn't code-signed. Choose **More info → Run anyway**, or build it yourself from source (see below).
+
+## Using it
+
+The **TC** circle in the top-left corner is the hub. Drag it to move it, or tap it to open the menu:
+
+| Menu item | What it does |
+| --- | --- |
+| Controls on | Turns all buttons on or off. Turning them off releases any held keys. |
+| Edit layout | Drag circles to place them; positions save as you go. Tap a circle to edit it. |
+| Hide buttons | Hides everything except the hub. |
+| Switch game / Edit this game / New game | Manage the game layouts. |
+| Reload game files | Picks up changes made to the JSON files by hand. |
+| Open game folder | Opens the current game's folder. |
+| Theme... | Opens the theme editor. |
+| Log touch input | Writes touch events to `input.log` for troubleshooting. |
+
+A tray icon opens the same menu, in case the hub ends up out of reach.
+
+### Button actions
+
+| Action | Behaviour |
+| --- | --- |
+| Tap | Presses the key once when you lift your finger. |
+| Hold | Holds the key down while your finger stays on the circle. |
+| Toggle | The first tap holds the key down (the circle lights up); the next tap releases it. |
+| Wheel up / down | Sends one mouse-wheel notch at the centre of the game window. |
+
+Keys use names such as `J`, `Tab`, `Escape`, `Space`, `F5`, `1` or `Up`, or combinations such as `Ctrl+S` or `Alt+Enter`. In the game editor you can pick a key from the list, type it, or choose **Press key...** and press it on a keyboard.
+
+## Game layouts
+
+Layouts are stored per user, in `%LOCALAPPDATA%\TouchCompanion\games\`. Each game has its own folder:
+
+```
+games\
+  disco-elysium-the-final-cut\
+    game.json
+    icons\
+      highlight.png
+      pause.png
+      zoom-in.png
+      zoom-out.png
+```
+
+On first run, each layout in the `games` folder next to the exe is copied into your library once. To share a layout, zip its folder. To install someone else's layout, put the folder in your library and choose **Reload game files**.
+
+```json
+{
+  "name": "Disco Elysium - The Final Cut",
+  "useScanCodes": true,
+  "buttons": [
+    { "label": "Highlight", "action": "toggle", "key": "Tab", "x": 0.0365, "y": 0.4375, "size": 76, "icon": "icons/highlight.png", "tint": true },
+    { "label": "Pause", "action": "tap", "key": "Escape", "x": 0.969, "y": 0.039, "size": 76 },
+    { "label": "Zoom +", "action": "wheelUp", "x": 0.0365, "y": 0.3125, "size": 76 }
+  ]
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `action` | `tap`, `hold`, `toggle`, `wheelUp` or `wheelDown`. |
+| `key` | The key or combination to send (not used by the wheel actions). |
+| `x`, `y` | The circle's centre as a fraction of the primary screen, from 0 to 1. Layouts keep their place when the resolution changes. |
+| `size` | Diameter in pixels at 100% display scaling, from 36 to 240. |
+| `icon` | Optional image path relative to the game folder: PNG, JPG, BMP, GIF or ICO. If it's missing, the label is shown instead. |
+| `tint` | `true` (default) recolours the image to the text colour; use it for single-colour glyphs. Set it to `false` for full-colour pictures. |
+| `showLabel` | Shows the label in small text under the image. |
+| `fill`, `text` | Optional colours for this button, as `#RRGGBB` or `#AARRGGBB`. |
+| `useScanCodes` | `true` sends hardware scan codes. Set it to `false` if a game or streaming client ignores the keys. |
+
+When you pick an image in the editor, it's copied into the game's `icons` folder, so the layout stays self-contained.
+
+## Settings
+
+The theme, the hub position, the active game and the hidden state are saved in `%LOCALAPPDATA%\TouchCompanion\settings.json`. Delete that file to reset them.
+
+## Troubleshooting
+
+- **Buttons do nothing.** Tap the game first. Keys go to whichever window is in front, and TouchCompanion never takes focus away from it.
+- **Game runs as administrator.** A normal app can't send input to an elevated window. Run both normally.
+- **Keys don't reach a streaming client (e.g. Steam Remote Play).** Run TouchCompanion on the device you touch, and try `"useScanCodes": false`.
+- **Overlay hidden.** Switch the game to borderless or windowed mode.
+- **Taps missed.** Turn on **Log touch input**, try again, and attach `%LOCALAPPDATA%\TouchCompanion\input.log` to an issue.
+- **A key seems stuck.** Toggled keys are released when you turn controls off, switch window, switch game, lock the PC or close the app. If the app is force-closed, press the key on a keyboard.
+
+TouchCompanion sends standard Windows input (`SendInput`). It makes no claim of compatibility with anti-cheat software, and it's intended for single-player games.
+
+## Building from source
+
+You need Windows with the .NET Framework 4.x, which is built into Windows 10 and 11. No SDK or Visual Studio is required.
+
+- `Build.bat` compiles `src\*.cs` into `TouchCompanion.exe` with the framework's own C# compiler (`csc.exe`).
+- `Package.bat` builds the app and creates `dist\TouchCompanion-<version>.zip`, containing the exe, the `games` folder, this README and the license. Attach the zip to a GitHub release. Keep the version in `Package.bat` and `src\AssemblyInfo.cs` in step.
+
+| File | Contents |
+| --- | --- |
+| `src\Program.cs` | Entry point (one instance per session) |
+| `src\Overlay.cs` | Hub menu, button actions, game loading, tray icon |
+| `src\Bubble.cs` | Round layered windows, pointer/touch input, icon drawing, toast messages |
+| `src\Input.cs` | Native calls and `SendInput` key/wheel handling |
+| `src\Model.cs` | Games, buttons, themes, settings and key-name parsing |
+| `src\Editors.cs` | Game editor and theme editor |
+| `src\Json.cs` | Small JSON reader/writer |
+
+## License
+
+Copyright (C) 2026 R3N.
+
+TouchCompanion is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. See [LICENSE](LICENSE).

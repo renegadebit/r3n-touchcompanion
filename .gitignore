@@ -1,0 +1,10 @@
+# Build output: publish binaries as GitHub Release assets, not in the repository
+*.exe
+*.pdb
+dist/
+
+# Temporary and editor files
+*.tmp
+.vs/
+.vscode/
+Thumbs.db

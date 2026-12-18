@@ -1,0 +1,11 @@
+{
+  "name": "Disco Elysium - The Final Cut",
+  "notes": "Use borderless or windowed mode. Tap the game once so it has keyboard focus.",
+  "useScanCodes": true,
+  "buttons": [
+    { "label": "Highlight", "action": "toggle", "key": "Tab", "x": 0.0365, "y": 0.4375, "size": 76, "icon": "icons/highlight.png", "tint": true, "showLabel": false },
+    { "label": "Pause", "action": "tap", "key": "Escape", "x": 0.969, "y": 0.039, "size": 76, "icon": "icons/pause.png", "tint": true, "showLabel": false },
+    { "label": "Zoom +", "action": "wheelUp", "x": 0.0365, "y": 0.3125, "size": 76, "icon": "icons/zoom-in.png", "tint": true, "showLabel": false },
+    { "label": "Zoom -", "action": "wheelDown", "x": 0.0365, "y": 0.5625, "size": 76, "icon": "icons/zoom-out.png", "tint": true, "showLabel": false }
+  ]
+}

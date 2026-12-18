@@ -1,8 +1,26 @@
 # R3N TouchCompanion
 
-**Touchscreen controls for Disco Elysium: The Final Cut on a Windows tablet**, plus a general touchscreen overlay for other Windows games that expect a keyboard and mouse.
+<img src="assets/touchcompanion.png" alt="R3N TouchCompanion icon" width="128">
 
-I made this because I wanted to play Disco Elysium on a Windows tablet. Most of the game is point-and-click, but a few important things need a keyboard or a mouse wheel. TouchCompanion puts round, finger-friendly buttons on top of the game for them:
+**A lightweight, customisable touchscreen control overlay for Windows games.**
+
+R3N TouchCompanion puts round, finger-friendly buttons over games that expect a
+keyboard and mouse. Add key presses, hold or toggle actions and mouse-wheel
+controls, then drag the buttons wherever your thumbs rest. Create your own
+game layouts and named themes, with your choice of icons, colours and opacity.
+
+It runs on your Windows touchscreen device alongside a game or streaming client,
+without taking keyboard focus away from it. **Tested and working on a Windows tablet.**
+
+![R3N TouchCompanion in action over Disco Elysium, showing the app-icon hub and illustrated touch controls](docs/images/touchcompanion-in-action.png)
+
+*TouchCompanion in action with the included Disco Elysium layout.*
+
+## Disco Elysium layout included
+
+The project started because I wanted to play Disco Elysium: The Final Cut on a
+Windows tablet. Its included layout covers the keyboard and mouse-wheel actions
+that are awkward to reach with touch alone:
 
 - **Highlight** holds Tab, so interactive objects stay highlighted until you tap again.
 - **Pause** opens the game menu (Escape).
@@ -14,8 +32,8 @@ You can add your own buttons for other keys, such as the journal (J) or inventor
 
 TouchCompanion always runs on the Windows tablet you're touching. It sends key presses and mouse-wheel input to whichever window is in front: the game itself, or the window showing a stream.
 
-- **Streamed with Steam Remote Play (tested).** I play Disco Elysium: The Final Cut streamed from a PC to a Windows tablet with Steam Remote Play. TouchCompanion runs on the tablet that receives the stream, and its buttons work in the game. This is the setup I've tested.
-- **Running on the tablet itself.** TouchCompanion is designed for this too, but I haven't tested it myself yet. Reports are welcome.
+- **Local play.** Run TouchCompanion alongside the game on your Windows tablet.
+- **Steam Remote Play (tested).** Disco Elysium: The Final Cut has also been tested streamed from a PC to a Windows tablet. TouchCompanion runs on the tablet receiving the stream, and its buttons work in the game.
 
 Other games and other streaming clients haven't been tested. TouchCompanion isn't tied to Disco Elysium, so you can make a layout for any Windows game. Some games or clients may handle synthetic input differently.
 
@@ -37,14 +55,21 @@ The download isn't code-signed, so Windows SmartScreen may warn you the first ti
 - **Never steals focus.** The game or stream keeps keyboard focus while you tap.
 - **Per-game layouts.** Each game is a folder with a JSON file and its images, easy to share or edit by hand.
 - **Editors built in.** Set up games, buttons, keys, icons and the theme inside the app.
-- **Themes.** Choose R3N Stealth (default), R3N or Classic, or set your own colours, font, size and opacity.
+- **Custom themes.** Choose R3N Stealth (default), R3N or Classic, or create, name and edit your own themes with colours, font, size and opacity.
 - **Disco Elysium layout included.** Highlight, Pause and zoom buttons with icons, placed clear of the game's own HUD.
+
+The app and installer share a flat red-and-black fingertip-and-touch-circle icon. The Disco Elysium
+controls use original painterly artwork: a watchful eye, chipped pause bars and
+antique magnifiers in ivory, ochre, teal and rust. See [the artwork notes](assets/README.md)
+for generation prompts and how to apply the new icons to an existing saved layout.
 
 > R3N TouchCompanion is an independent project. It isn't affiliated with or endorsed by any game developer or publisher. Game names are used only to identify the layouts.
 
 ## Using it
 
-The **TC** circle in the top-left corner is the hub. Drag it to move it, or tap it to open the menu:
+The **app icon** in the top-left corner is the hub. On first run, it starts with a
+16-pixel gap from the top and left edges (scaled with Windows display scaling).
+Drag it to move it, or tap it to open the menu. Your saved position is kept:
 
 | Menu item | What it does |
 | --- | --- |
@@ -55,9 +80,22 @@ The **TC** circle in the top-left corner is the hub. Drag it to move it, or tap 
 | Reload game files | Picks up changes made to the JSON files by hand. |
 | Open game folder | Opens the current game's folder. |
 | Theme... | Opens the theme editor. |
-| Log touch input | Writes touch events to `input.log` for troubleshooting. |
 
 A tray icon opens the same menu, in case the hub ends up out of reach.
+
+### Your own themes
+
+Open **Theme...** from the hub or tray menu. The theme picker contains the built-in
+themes and your saved themes. Select one and choose **Load theme** to use it as
+your starting point, or choose **New copy** to duplicate the current appearance.
+Set a **Theme name**, adjust the colours, font, hub size, ring width and opacity,
+then choose **Save and use**. Your theme stays in the picker after restarting.
+
+To edit or rename a saved theme, load it, make your changes and save. Editing a
+built-in theme gives your version a new name, keeping the original available.
+Choose **Delete saved theme** to remove a personal theme, then **Save and use**
+to confirm. **Cancel** discards edits and deletions and restores the active theme.
+Per-button colours in the game editor still override the theme.
 
 ### Button actions
 
@@ -92,7 +130,7 @@ On first run, each layout in the `games` folder next to the exe is copied into y
   "name": "Disco Elysium - The Final Cut",
   "useScanCodes": true,
   "buttons": [
-    { "label": "Highlight", "action": "toggle", "key": "Tab", "x": 0.0365, "y": 0.4375, "size": 76, "icon": "icons/highlight.png", "tint": true },
+    { "label": "Highlight", "action": "toggle", "key": "Tab", "x": 0.0365, "y": 0.4375, "size": 76, "icon": "icons/highlight.png", "tint": false },
     { "label": "Pause", "action": "tap", "key": "Escape", "x": 0.969, "y": 0.039, "size": 76 },
     { "label": "Zoom +", "action": "wheelUp", "x": 0.0365, "y": 0.3125, "size": 76 }
   ]
@@ -115,7 +153,7 @@ When you pick an image in the editor, it's copied into the game's `icons` folder
 
 ## Settings
 
-The theme, the hub position, the active game and the hidden state are saved in `%LOCALAPPDATA%\TouchCompanion\settings.json`. Delete that file to reset them.
+The active theme, your named custom themes, the hub position, the active game and the hidden state are saved in `%LOCALAPPDATA%\TouchCompanion\settings.json`. Existing settings continue to work. Delete that file to reset them.
 
 ## Troubleshooting
 
@@ -123,7 +161,6 @@ The theme, the hub position, the active game and the hidden state are saved in `
 - **Game runs as administrator.** A normal app can't send input to an elevated window. Run both normally.
 - **Keys don't reach the game through a stream.** Run TouchCompanion on the tablet that receives the stream, not on the PC running the game, and tap the stream window so it's in front. Steam Remote Play with Disco Elysium has been tested. If another client ignores the keys, try `"useScanCodes": false`.
 - **Overlay hidden.** Switch the game to borderless or windowed mode.
-- **Taps missed.** Turn on **Log touch input**, try again, and attach `%LOCALAPPDATA%\TouchCompanion\input.log` to an issue.
 - **A key seems stuck.** Toggled keys are released when you turn controls off, switch window, switch game, lock the PC or close the app. If the app is force-closed, press the key on a keyboard.
 
 TouchCompanion sends standard Windows input (`SendInput`). It makes no claim of compatibility with anti-cheat software, and it's intended for single-player games.
@@ -133,6 +170,7 @@ TouchCompanion sends standard Windows input (`SendInput`). It makes no claim of 
 You need Windows with the .NET Framework 4.x, which is built into Windows 10 and 11. No SDK or Visual Studio is required.
 
 - `Build.bat` compiles `src\*.cs` into `TouchCompanion.exe` with the framework's own C# compiler (`csc.exe`).
+- `tests\Run.bat` checks theme storage, validation, hub positioning and the theme editor controls without changing your personal settings.
 - `Package.bat` builds the app and creates the two release files in `dist\`:
   - `TouchCompanion-<version>.zip`: the exe, the `games` folder, this README and the license.
   - `TouchCompanion-Setup-<version>.exe`: a per-user installer built from `installer\Setup.cs`, with the zip embedded.

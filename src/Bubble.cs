@@ -30,24 +30,6 @@ namespace TouchCompanion
         }
     }
 
-    // Optional diagnostics: hub menu > "Log touch input" writes what Windows delivers to input.log.
-    internal static class InputLog
-    {
-        internal static bool Enabled;
-        internal static string FilePath { get { return Path.Combine(Paths.Root, "input.log"); } }
-        internal static void Write(string text)
-        {
-            if (!Enabled) return;
-            try
-            {
-                FileInfo f = new FileInfo(FilePath);
-                if (f.Exists && f.Length > 512 * 1024) f.Delete();
-                File.AppendAllText(FilePath, DateTime.Now.ToString("HH:mm:ss.fff") + "  " + text + "\r\n");
-            }
-            catch { }
-        }
-    }
-
     internal static class TouchMouse
     {
         // Mouse messages that Windows generates from a finger touch ("promoted" input).
@@ -313,7 +295,6 @@ namespace TouchCompanion
             if (!IsPressed) return;
             IsPressed = false;
             bool inside = InCircle(p), wasDrag = dragging && moved;
-            InputLog.Write(Name + " end inside=" + inside + " moved=" + moved);
             dragging = false;
             if (wasDrag) CommitPosition();
             OnRelease(inside, moved);
@@ -350,7 +331,6 @@ namespace TouchCompanion
                 case 0x24C: // WM_POINTERCAPTURECHANGED
                     if (touchActive && (uint)(m.WParam.ToInt64() & 0xFFFF) == touchId)
                     {
-                        InputLog.Write(Name + " capture lost id=" + touchId);
                         CancelInput();
                     }
                     m.Result = IntPtr.Zero; return;
@@ -371,7 +351,6 @@ namespace TouchCompanion
             uint id = (uint)(w & 0xFFFF), flags = (uint)((w >> 16) & 0xFFFF), type;
             if (!Native.GetPointerType(id, out type) || type == 4) return false; // mouse: handled by mouse messages
             Point p = new Point((short)(l & 0xFFFF), (short)((l >> 16) & 0xFFFF));
-            if (msg != 0x245) InputLog.Write(Name + (msg == 0x246 ? " DOWN" : " UP") + " id=" + id + " flags=0x" + flags.ToString("x") + " at " + p.X + "," + p.Y + " active=" + touchActive + " pressed=" + IsPressed);
             if (msg == 0x246)
             {
                 // A new finger always wins: never stay stuck waiting for an "up" that was lost.
@@ -381,7 +360,7 @@ namespace TouchCompanion
             }
             else if (touchActive && id == touchId)
             {
-                if ((flags & 0x8000) != 0) { InputLog.Write(Name + " cancelled by Windows"); CancelInput(); }
+                if ((flags & 0x8000) != 0) CancelInput();
                 else if (msg == 0x245) Continue(p);
                 else { touchActive = false; End(p); }
             }
@@ -456,13 +435,13 @@ namespace TouchCompanion
         }
     }
 
-    // The TC hub: tap for the menu, drag to move. Always draggable.
+    // App-icon hub: tap for the menu, drag to move. Always draggable.
     internal sealed class Hub : Bubble
     {
         internal Hub(Overlay o) : base(o) { Text = "TouchCompanion"; Name = "[hub]"; }
 
-        protected override double FracX { get { return overlay.Settings.HubX; } }
-        protected override double FracY { get { return overlay.Settings.HubY; } }
+        protected override double FracX { get { return overlay.Settings.HubPosition(true, Screen.PrimaryScreen.Bounds.Width, LogicalSize, Dpi); } }
+        protected override double FracY { get { return overlay.Settings.HubPosition(false, Screen.PrimaryScreen.Bounds.Height, LogicalSize, Dpi); } }
         protected override int LogicalSize { get { return overlay.Theme.HubSize; } }
         protected override bool CanDrag { get { return true; } }
         protected override void StorePosition(double x, double y) { overlay.HubMoved(x, y); }
@@ -475,8 +454,8 @@ namespace TouchCompanion
             Color fill = IsPressed ? t.Pressed : t.HubFill;
             if (fill.A < 8) fill = Color.FromArgb(8, fill);
             DrawDisc(g, size, Px(t.RingWidth), fill, t.HubRing, overlay.EditMode);
-            float inset = size * 0.16f;
-            Layered.FitText(g, t.HubLabel, t.FontName, t.HubText, new RectangleF(inset, inset, size - 2 * inset, size - 2 * inset), size * 0.3f, Px(7));
+            float inset = size * 0.06f;
+            Layered.DrawIcon(g, overlay.AppIconImage, new RectangleF(inset, inset, size - 2 * inset, size - 2 * inset), null, IsPressed ? 0.75f : 1f);
             if (!overlay.ControlsEnabled)
             {
                 float a = size * 0.2f, b = size * 0.8f;

@@ -232,7 +232,7 @@ namespace TouchCompanion
             tintBox.Text = "Tint to text colour"; tintBox.AutoSize = true; tintBox.Margin = new Padding(4, 2, 16, 4);
             showLabelBox.Text = "Show label under image"; showLabelBox.AutoSize = true; showLabelBox.Margin = new Padding(4, 2, 4, 4);
             props.Controls.Add(UiKit.Flow(tintBox, showLabelBox), 1, row++);
-            Label help = UiKit.HintLbl("To place buttons: close this, open the " + o.Theme.HubLabel + " menu, choose Edit layout and drag the circles. In edit mode, tap a circle to open it here.", Em(30));
+            Label help = UiKit.HintLbl("To place buttons: close this, tap the app icon, choose Edit layout and drag the circles. In edit mode, tap a circle to open it here.", Em(30));
             help.Margin = new Padding(4, 16, 4, 4);
             props.Controls.Add(help, 0, row); props.SetColumnSpan(help, 2);
             root.Controls.Add(props, 1, 1);
@@ -505,9 +505,12 @@ namespace TouchCompanion
     internal sealed class ThemeEditor : DialogBase
     {
         internal Theme Work;
+        internal readonly ThemeLibrary Library;
         private readonly Theme[] presets = Theme.Presets();
         private readonly ComboBox presetBox = new ComboBox(), fontBox = new ComboBox();
-        private readonly TextBox hubLabelBox = new TextBox();
+        private readonly TextBox nameBox = new TextBox();
+        private readonly Button deleteTheme;
+        private string originalName, loadedTheme;
         private readonly NumericUpDown ringBox = new NumericUpDown(), hubSizeBox = new NumericUpDown(), opacityBox = new NumericUpDown();
         private readonly List<ColorRow> rows = new List<ColorRow>();
         private bool loading;
@@ -517,18 +520,25 @@ namespace TouchCompanion
         internal ThemeEditor(Overlay o, Theme t) : base(o, "Theme")
         {
             Work = t;
+            Library = o.Settings.CustomThemes.Clone();
+            originalName = Library.Find(t.Name) >= 0 ? t.Name : null;
+            loadedTheme = Json.Write(Work.ToJson());
             TableLayoutPanel root = new TableLayoutPanel();
             root.Dock = DockStyle.Fill; root.Padding = new Padding(12); root.ColumnCount = 1; root.AutoScroll = true;
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             Controls.Add(root);
 
-            // Presets.
+            // Built-in and personal themes share the picker; built-ins are never overwritten.
             presetBox.DropDownStyle = ComboBoxStyle.DropDownList; presetBox.Width = Em(10);
-            foreach (Theme p in presets) presetBox.Items.Add(p.Name);
-            presetBox.SelectedIndex = 0;
             UiKit.DarkItems(presetBox, delegate { return Work; });
             presetBox.Margin = new Padding(4, 8, 4, 4);
-            root.Controls.Add(UiKit.Flow(UiKit.Lbl("Preset"), presetBox, UiKit.Btn("Apply preset", delegate { ApplyPreset(); })));
+            deleteTheme = UiKit.Btn("Delete saved theme", delegate { DeleteTheme(); });
+            presetBox.SelectedIndexChanged += delegate { deleteTheme.Enabled = presetBox.SelectedIndex >= presets.Length; };
+            root.Controls.Add(UiKit.Flow(UiKit.Lbl("Theme"), presetBox, UiKit.Btn("Load theme", delegate { ApplyPreset(); })));
+            root.Controls.Add(UiKit.Flow(UiKit.Btn("New copy", delegate { NewTheme(); }), deleteTheme));
+            nameBox.Width = Em(18); nameBox.MaxLength = 80;
+            root.Controls.Add(UiKit.Flow(UiKit.Lbl("Theme name"), nameBox));
+            RefreshThemes(Work.Name);
 
             // Colours, two per line.
             TableLayoutPanel colours = UiKit.Grid(SizeType.AutoSize, SizeType.AutoSize, SizeType.AutoSize, SizeType.AutoSize);
@@ -541,14 +551,13 @@ namespace TouchCompanion
             AddColor(colours, "Toggled on text", delegate(Theme x) { return x.ActiveText; }, delegate(Theme x, Color c) { x.ActiveText = c; });
             AddColor(colours, "Hub fill", delegate(Theme x) { return x.HubFill; }, delegate(Theme x, Color c) { x.HubFill = c; });
             AddColor(colours, "Hub ring", delegate(Theme x) { return x.HubRing; }, delegate(Theme x, Color c) { x.HubRing = c; });
-            AddColor(colours, "Hub text", delegate(Theme x) { return x.HubText; }, delegate(Theme x, Color c) { x.HubText = c; });
+            AddColor(colours, "Hub off mark", delegate(Theme x) { return x.HubText; }, delegate(Theme x, Color c) { x.HubText = c; });
             AddColor(colours, "Controls-off text", delegate(Theme x) { return x.Disabled; }, delegate(Theme x, Color c) { x.Disabled = c; });
             root.Controls.Add(colours);
 
             // Shape and text.
             TableLayoutPanel other = UiKit.Grid(SizeType.AutoSize, SizeType.AutoSize, SizeType.AutoSize, SizeType.AutoSize);
             other.Margin = new Padding(0, 10, 0, 0);
-            hubLabelBox.Width = Em(6); hubLabelBox.MaxLength = 6;
             fontBox.DropDownStyle = ComboBoxStyle.DropDown; fontBox.Width = Em(11); fontBox.MaxDropDownItems = 14;
             using (InstalledFontCollection fonts = new InstalledFontCollection())
                 foreach (FontFamily f in fonts.Families) fontBox.Items.Add(f.Name);
@@ -557,30 +566,29 @@ namespace TouchCompanion
             ringBox.Minimum = 0; ringBox.Maximum = 12; ringBox.Width = Em(4);
             hubSizeBox.Minimum = 40; hubSizeBox.Maximum = 160; hubSizeBox.Increment = 4; hubSizeBox.Width = Em(4);
             opacityBox.Minimum = 30; opacityBox.Maximum = 100; opacityBox.Increment = 5; opacityBox.Width = Em(4);
-            AddField(other, 0, 0, "Hub label", hubLabelBox);
-            AddField(other, 0, 2, "Font", fontBox);
+            AddField(other, 0, 0, "Font", fontBox);
             AddField(other, 1, 0, "Ring width", ringBox);
             AddField(other, 1, 2, "Hub size", hubSizeBox);
             AddField(other, 2, 0, "Opacity %", opacityBox);
             root.Controls.Add(other);
 
-            root.Controls.Add(UiKit.HintLbl("Changes preview live on the circles. Per-button colours set in the game editor override these.", Em(32)));
+            root.Controls.Add(UiKit.HintLbl("Changes preview live. Save keeps your named theme for reuse; New copy starts another version. Cancel discards edits and deletions. Per-button colours override the theme.", Em(32)));
 
             TableLayoutPanel foot = UiKit.Grid(SizeType.Percent, SizeType.AutoSize, SizeType.AutoSize);
-            Button save = UiKit.Btn("Save", delegate { DialogResult = DialogResult.OK; }); save.Tag = "primary";
+            Button save = UiKit.Btn("Save and use", delegate { SaveTheme(); }); save.Tag = "primary";
             foot.Controls.Add(new Label { AutoSize = true }, 0, 0);
             foot.Controls.Add(UiKit.Btn("Cancel", delegate { DialogResult = DialogResult.Cancel; }), 1, 0);
             foot.Controls.Add(save, 2, 0);
             root.Controls.Add(foot);
 
-            hubLabelBox.TextChanged += delegate { Changed(false); };
             fontBox.TextChanged += delegate { Changed(false); };
             fontBox.SelectedIndexChanged += delegate { Changed(false); };
             ringBox.ValueChanged += delegate { Changed(false); };
             hubSizeBox.ValueChanged += delegate { Changed(false); };
             opacityBox.ValueChanged += delegate { Changed(false); };
+            nameBox.TextChanged += delegate { if (!loading) Work.Name = nameBox.Text; };
 
-            ClientSize = new Size(Em(36), Em(24));
+            ClientSize = new Size(Em(36), Em(29));
             MinimumSize = new Size(Em(30), Em(18));
             LoadFields();
         }
@@ -611,7 +619,7 @@ namespace TouchCompanion
         private void LoadFields()
         {
             loading = true;
-            hubLabelBox.Text = Work.HubLabel;
+            nameBox.Text = Work.Name;
             fontBox.Text = Work.FontName;
             ringBox.Value = Math.Max(ringBox.Minimum, Math.Min(ringBox.Maximum, Work.RingWidth));
             hubSizeBox.Value = Math.Max(hubSizeBox.Minimum, Math.Min(hubSizeBox.Maximum, Work.HubSize));
@@ -623,19 +631,99 @@ namespace TouchCompanion
         private void ApplyPreset()
         {
             if (presetBox.SelectedIndex < 0) return;
-            Work = presets[presetBox.SelectedIndex].Clone();
+            if (!DiscardEdits()) return;
+            int index = presetBox.SelectedIndex;
+            Work = index < presets.Length ? presets[index].Clone() : Library.Items[index - presets.Length].Clone();
+            originalName = index < presets.Length ? null : Work.Name;
+            loadedTheme = Json.Write(Work.ToJson());
             LoadFields();
-            Changed(true);
+            UiKit.Style(this, Work); overlay.PreviewTheme(Work);
+        }
+
+        private void RefreshThemes(string selected)
+        {
+            presetBox.Items.Clear();
+            int index = -1;
+            foreach (Theme t in presets)
+            {
+                if (string.Equals(t.Name, selected, StringComparison.OrdinalIgnoreCase)) index = presetBox.Items.Count;
+                presetBox.Items.Add("Built-in: " + t.Name);
+            }
+            foreach (Theme t in Library.Items)
+            {
+                if (string.Equals(t.Name, selected, StringComparison.OrdinalIgnoreCase)) index = presetBox.Items.Count;
+                presetBox.Items.Add("Saved: " + t.Name);
+            }
+            presetBox.SelectedIndex = index;
+            deleteTheme.Enabled = index >= presets.Length;
+        }
+
+        private bool DiscardEdits()
+        {
+            return Json.Write(Work.ToJson()) == loadedTheme || MessageBox.Show(this,
+                "Discard the unsaved changes to this theme?", "Theme", MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question) == DialogResult.Yes;
+        }
+
+        private void NewTheme()
+        {
+            // Copy the current draft, including its unsaved colours.
+            Work = Work.Clone();
+            Work.Name = Library.UniqueName(Work.Name.Trim() == "" ? "My theme" : Work.Name.Trim() + " copy");
+            originalName = null;
+            loadedTheme = Json.Write(Work.ToJson());
+            RefreshThemes(null); LoadFields();
+            nameBox.Focus(); nameBox.SelectAll();
+        }
+
+        private void DeleteTheme()
+        {
+            int index = presetBox.SelectedIndex - presets.Length;
+            if (index < 0 || index >= Library.Items.Count) return;
+            string name = Library.Items[index].Name;
+            if (MessageBox.Show(this, "Delete saved theme \"" + name + "\"? Save and use confirms the deletion; Cancel restores it.",
+                "Theme", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            Library.Items.RemoveAt(index);
+            if (string.Equals(originalName, name, StringComparison.OrdinalIgnoreCase))
+            {
+                // Fall back to a built-in so saving does not recreate the deleted theme.
+                originalName = null;
+                Work = Theme.Default();
+                loadedTheme = Json.Write(Work.ToJson());
+                LoadFields();
+                UiKit.Style(this, Work); overlay.PreviewTheme(Work);
+            }
+            RefreshThemes(Work.Name);
+        }
+
+        private void SaveTheme()
+        {
+            try
+            {
+                Work.Name = nameBox.Text.Trim();
+                if (!Work.IsUnchangedPreset())
+                {
+                    Library.Store(Work, originalName);
+                    originalName = Work.Name;
+                }
+                if (!overlay.SaveTheme(Work, Library)) { Warn("Your themes could not be saved. Check that the settings folder is writable, then try again."); return; }
+                DialogResult = DialogResult.OK;
+            }
+            catch (ArgumentException e) { Warn(e.Message); nameBox.Focus(); }
         }
 
         private void Changed(bool restyle)
         {
             if (loading) return;
-            Work.HubLabel = hubLabelBox.Text;
             if (fontBox.Text.Trim().Length > 0) Work.FontName = fontBox.Text.Trim();
             Work.RingWidth = (int)ringBox.Value;
             Work.HubSize = (int)hubSizeBox.Value;
             Work.Opacity = (double)opacityBox.Value / 100.0;
+            if (Theme.IsPresetName(Work.Name) && !Work.IsUnchangedPreset())
+            {
+                Work.Name = Library.UniqueName(Work.Name + " custom");
+                loading = true; nameBox.Text = Work.Name; loading = false;
+            }
             foreach (ColorRow r in rows) UiKit.Swatch(r.Btn, r.Get(Work), "");
             if (restyle) UiKit.Style(this, Work);
             overlay.PreviewTheme(Work);

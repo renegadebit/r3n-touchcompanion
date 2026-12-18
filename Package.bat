@@ -19,14 +19,16 @@ if exist dist rmdir /s /q dist
 mkdir dist\TouchCompanion || goto :fail
 copy /y TouchCompanion.exe dist\TouchCompanion\ >nul || goto :fail
 xcopy games dist\TouchCompanion\games\ /e /i /q /y >nul || goto :fail
+xcopy assets dist\TouchCompanion\assets\ /e /i /q /y >nul || goto :fail
+xcopy docs\images dist\TouchCompanion\docs\images\ /e /i /q /y >nul || goto :fail
 copy /y README.md dist\TouchCompanion\ >nul || goto :fail
 copy /y LICENSE dist\TouchCompanion\LICENSE.txt >nul || goto :fail
-powershell -NoProfile -Command "Compress-Archive -Path 'dist\TouchCompanion' -DestinationPath 'dist\TouchCompanion-%VERSION%.zip' -Force" || goto :fail
+powershell -NoProfile -Command "Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::CreateFromDirectory([System.IO.Path]::GetFullPath('dist\TouchCompanion'), [System.IO.Path]::GetFullPath('dist\TouchCompanion-%VERSION%.zip'), [System.IO.Compression.CompressionLevel]::Optimal, $true)" || goto :fail
 echo Created dist\TouchCompanion-%VERSION%.zip
 
 > dist\SetupVersion.cs echo [assembly: System.Reflection.AssemblyInformationalVersion("%VERSION%")]
 >> dist\SetupVersion.cs echo [assembly: System.Reflection.AssemblyFileVersion("%VERSION%.0")]
-"%CSC%" /nologo /target:winexe /platform:anycpu /optimize+ /warn:4 /codepage:65001 /out:dist\TouchCompanion-Setup-%VERSION%.exe /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.IO.Compression.dll /resource:dist\TouchCompanion-%VERSION%.zip,payload.zip /win32manifest:installer\Setup.manifest installer\Setup.cs dist\SetupVersion.cs || goto :fail
+"%CSC%" /nologo /target:winexe /platform:anycpu /optimize+ /warn:4 /codepage:65001 /out:dist\TouchCompanion-Setup-%VERSION%.exe /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.IO.Compression.dll /resource:dist\TouchCompanion-%VERSION%.zip,payload.zip /win32icon:assets\touchcompanion.ico /win32manifest:installer\Setup.manifest installer\Setup.cs dist\SetupVersion.cs || goto :fail
 del dist\SetupVersion.cs
 echo Created dist\TouchCompanion-Setup-%VERSION%.exe
 popd

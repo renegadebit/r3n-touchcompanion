@@ -512,6 +512,20 @@ namespace TouchCompanion
         internal static Theme[] Presets() { return new Theme[] { Stealth(), R3N(), Classic() }; }
         internal static Theme Default() { return Stealth(); }
 
+        internal static bool IsPresetName(string name)
+        {
+            foreach (Theme t in Presets())
+                if (string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+
+        internal bool IsUnchangedPreset()
+        {
+            foreach (Theme t in Presets())
+                if (Json.Write(t.ToJson()) == Json.Write(ToJson())) return true;
+            return false;
+        }
+
         internal JObj ToJson()
         {
             JObj o = new JObj();
@@ -542,13 +556,81 @@ namespace TouchCompanion
         }
     }
 
+    // Edits are made on a copy; the editor commits the library together with the active theme.
+    internal sealed class ThemeLibrary
+    {
+        internal readonly List<Theme> Items = new List<Theme>();
+
+        internal ThemeLibrary Clone()
+        {
+            ThemeLibrary copy = new ThemeLibrary();
+            foreach (Theme t in Items) copy.Items.Add(t.Clone());
+            return copy;
+        }
+
+        internal int Find(string name)
+        {
+            return Items.FindIndex(delegate(Theme t) { return string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase); });
+        }
+
+        internal string UniqueName(string basis)
+        {
+            if (basis.Length > 72) basis = basis.Substring(0, 72).TrimEnd();
+            string name = basis;
+            for (int n = 2; Find(name) >= 0 || Theme.IsPresetName(name); n++) name = basis + " " + n;
+            return name;
+        }
+
+        internal void Store(Theme theme, string originalName)
+        {
+            string name = (theme.Name ?? "").Trim();
+            if (name.Length == 0) throw new ArgumentException("Give your theme a name.");
+            if (name.Length > 80) throw new ArgumentException("Theme names can have up to 80 characters.");
+            if (Theme.IsPresetName(name)) throw new ArgumentException("That name belongs to a built-in theme. Choose a different name for your version.");
+            int original = Find(originalName), duplicate = Find(name);
+            if (duplicate >= 0 && duplicate != original) throw new ArgumentException("A saved theme already has that name. Choose another name, or load that theme to edit it.");
+            Theme copy = theme.Clone(); copy.Name = name;
+            if (original >= 0) Items[original] = copy; else Items.Add(copy);
+            theme.Name = name;
+        }
+
+        internal List<object> ToJson()
+        {
+            List<object> result = new List<object>();
+            foreach (Theme t in Items) result.Add(t.ToJson());
+            return result;
+        }
+
+        internal static ThemeLibrary FromJson(IList list)
+        {
+            ThemeLibrary library = new ThemeLibrary();
+            if (list != null) foreach (object item in list)
+            {
+                IDictionary<string, object> data = item as IDictionary<string, object>;
+                if (data == null) continue;
+                Theme theme = Theme.FromJson(data);
+                try { library.Store(theme, null); } catch (ArgumentException) { }
+            }
+            return library;
+        }
+    }
+
     internal sealed class AppSettings
     {
         internal string ActiveGame = "";
-        internal double HubX = 0.031, HubY = 0.039; // top-left, inside the letterbox bar on 3:2 screens
-        internal bool ButtonsHidden, LogInput;
+        internal double HubX, HubY;
+        internal bool HubPositionSet;
+        internal bool ButtonsHidden;
         internal Theme Theme = Theme.Default();
+        internal ThemeLibrary CustomThemes = new ThemeLibrary();
         internal List<string> InstalledBundles = new List<string>();
+
+        internal double HubPosition(bool horizontal, int screenExtent, int hubSize, float dpi)
+        {
+            if (HubPositionSet) return horizontal ? HubX : HubY;
+            // 16 logical pixels of padding, independent of resolution, scaling or theme size.
+            return (hubSize / 2.0 + 16) * dpi / Math.Max(1, screenExtent);
+        }
 
         internal static AppSettings Load()
         {
@@ -559,11 +641,12 @@ namespace TouchCompanion
                 IDictionary<string, object> d = Json.Parse(File.ReadAllText(Paths.Settings));
                 s.ActiveGame = JRead.Str(d, "activeGame", "");
                 IDictionary<string, object> hub = JRead.Obj(d, "hub");
+                s.HubPositionSet = JRead.Get(hub, "x") != null && JRead.Get(hub, "y") != null;
                 s.HubX = ButtonDef.Clamp(JRead.Num(hub, "x", s.HubX), -2, 3);
                 s.HubY = ButtonDef.Clamp(JRead.Num(hub, "y", s.HubY), -2, 3);
                 s.ButtonsHidden = JRead.Bool(d, "buttonsHidden", false);
-                s.LogInput = JRead.Bool(d, "logInput", false);
                 s.Theme = Theme.FromJson(JRead.Obj(d, "theme"));
+                s.CustomThemes = ThemeLibrary.FromJson(JRead.List(d, "customThemes"));
                 IList bundles = JRead.List(d, "installedBundles");
                 if (bundles != null) foreach (object b in bundles) if (b is string) s.InstalledBundles.Add((string)b);
             }
@@ -577,11 +660,12 @@ namespace TouchCompanion
             {
                 JObj o = new JObj();
                 o.Add("activeGame", ActiveGame ?? "");
-                JObj hub = new JObj(); hub.Add("x", Math.Round(HubX, 4)); hub.Add("y", Math.Round(HubY, 4));
+                JObj hub = new JObj();
+                if (HubPositionSet) { hub.Add("x", Math.Round(HubX, 4)); hub.Add("y", Math.Round(HubY, 4)); }
                 o.Add("hub", hub);
                 o.Add("buttonsHidden", ButtonsHidden);
-                o.Add("logInput", LogInput);
                 o.Add("theme", Theme.ToJson());
+                o.Add("customThemes", CustomThemes.ToJson());
                 o.Add("installedBundles", new List<object>(InstalledBundles.ToArray()));
                 Paths.WriteAtomic(Paths.Settings, Json.Write(o));
                 return true;

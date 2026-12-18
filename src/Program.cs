@@ -24,8 +24,16 @@ namespace TouchCompanion
                 {
                     if (overlay != null) overlay.Notice("Error: " + e.Exception.Message);
                 };
-                overlay = new Overlay();
-                Application.Run(overlay);
+                try
+                {
+                    overlay = new Overlay();
+                    Application.Run(overlay);
+                }
+                catch (Exception e)
+                {
+                    MessageBox.Show("TouchCompanion couldn't start:\n\n" + e.Message,
+                        "R3N TouchCompanion", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
         }
     }

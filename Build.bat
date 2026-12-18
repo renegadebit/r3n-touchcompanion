@@ -8,7 +8,7 @@ if not exist "%CSC%" (
   popd
   exit /b 1
 )
-"%CSC%" /nologo /target:winexe /platform:anycpu /optimize+ /warn:4 /codepage:65001 /out:TouchCompanion.exe /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Web.Extensions.dll /win32manifest:TouchCompanion.manifest src\*.cs
+"%CSC%" /nologo /target:winexe /platform:anycpu /optimize+ /warn:4 /codepage:65001 /out:TouchCompanion.exe /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Web.Extensions.dll /resource:assets\touchcompanion.png,TouchCompanion.HubImage /win32icon:assets\touchcompanion.ico /win32manifest:TouchCompanion.manifest src\*.cs
 set "RESULT=%ERRORLEVEL%"
 if "%RESULT%"=="0" echo Built TouchCompanion.exe
 popd

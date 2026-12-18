@@ -19,6 +19,7 @@ namespace TouchCompanion
         internal GameDef Game;
         internal bool ControlsEnabled = true, EditMode;
         internal Icon AppIcon;
+        internal readonly Bitmap AppIconImage;
 
         private Theme preview;
         private List<GameDef> games = new List<GameDef>();
@@ -39,13 +40,12 @@ namespace TouchCompanion
         internal Overlay()
         {
             Settings = AppSettings.Load();
-            InputLog.Enabled = Settings.LogInput;
-            InputLog.Write("---- started");
             LoadGames(Settings.ActiveGame);
+            AppIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+            AppIconImage = LoadHubImage();
             hub = new Hub(this);
             hub.ShowBubble();
             BuildButtons();
-            AppIcon = MakeIcon(Theme);
             tray.Icon = AppIcon; tray.Text = "TouchCompanion"; tray.Visible = true;
             tray.MouseClick += delegate { Defer(delegate { ShowMenu(true); }); };
             timer.Interval = 250; timer.Tick += delegate { Tick(); }; timer.Start();
@@ -53,7 +53,7 @@ namespace TouchCompanion
             SystemEvents.PowerModeChanged += PowerChanged;
             SystemEvents.DisplaySettingsChanged += DisplayChanged;
             Application.ApplicationExit += delegate { input.ReleaseAll(); };
-            Notice(loadProblem ?? (Game.Name + "\nTap the game first, then use the buttons.\nTap " + Theme.HubLabel + " for the menu, drag it to move it."));
+            Notice(loadProblem ?? (Game.Name + "\nTap the game first, then use the buttons.\nTap the app icon for the menu, drag it to move it."));
         }
 
         // ---------- games ----------
@@ -160,10 +160,9 @@ namespace TouchCompanion
                 if (!moved) Defer(delegate { OpenGameEditor(Game, index); });
                 return;
             }
-            InputLog.Write(b.Name + " released inside=" + inside + " moved=" + moved + " action=" + b.Def.Action + " controlsOn=" + ControlsEnabled);
             if (b.Def.Action == ButtonAction.Hold) { input.Release(b.Id); AfterInput(); return; }
             if (!inside) return;
-            if (!ControlsEnabled) { Notice("Controls are off. Turn them on from the " + Theme.HubLabel + " menu."); return; }
+            if (!ControlsEnabled) { Notice("Controls are off. Turn them on from the app icon menu."); return; }
             Keys[] chord;
             switch (b.Def.Action)
             {
@@ -235,7 +234,7 @@ namespace TouchCompanion
 
         // ---------- hub and menu ----------
 
-        internal void HubMoved(double x, double y) { Settings.HubX = x; Settings.HubY = y; SaveSettings(); }
+        internal void HubMoved(double x, double y) { Settings.HubX = x; Settings.HubY = y; Settings.HubPositionSet = true; SaveSettings(); }
 
         internal void HubPressed()
         {
@@ -244,7 +243,6 @@ namespace TouchCompanion
 
         internal void HubTapped()
         {
-            InputLog.Write("hub tapped, menu was open=" + menuWasOpen);
             if (menuWasOpen) { CloseMenu(); return; }
             Defer(delegate { ShowMenu(false); });
         }
@@ -263,8 +261,7 @@ namespace TouchCompanion
                 if (e.CloseReason == ToolStripDropDownCloseReason.AppClicked && (DateTime.UtcNow - shownAt).TotalMilliseconds < 500 && hub.ScreenRect.Contains(Cursor.Position))
                     e.Cancel = true;
             };
-            menu.Closed += delegate(object s, ToolStripDropDownClosedEventArgs e) { InputLog.Write("menu closed: " + e.CloseReason); menuClosedAt = DateTime.UtcNow; };
-            InputLog.Write("menu shown");
+            menu.Closed += delegate { menuClosedAt = DateTime.UtcNow; };
             if (atCursor) menu.Show(Cursor.Position);
             else
             {
@@ -331,12 +328,6 @@ namespace TouchCompanion
             m.Items.Add(new ToolStripSeparator());
             Item(m.Items, "Theme...", false, OpenThemeEditor);
             m.Items.Add(new ToolStripSeparator());
-            Item(m.Items, "Log touch input", InputLog.Enabled, delegate
-            {
-                InputLog.Enabled = Settings.LogInput = !InputLog.Enabled; SaveSettings();
-                if (InputLog.Enabled) InputLog.Write("---- logging started");
-                Notice(InputLog.Enabled ? "Logging touch input to\n" + InputLog.FilePath : "Touch logging off");
-            });
             Item(m.Items, "Close TouchCompanion", false, Exit);
             return m;
         }
@@ -412,17 +403,27 @@ namespace TouchCompanion
             {
                 using (ThemeEditor ed = new ThemeEditor(this, Settings.Theme.Clone()))
                 {
-                    if (ed.ShowDialog() == DialogResult.OK) { Settings.Theme = ed.Work; SaveSettings(); }
+                    ed.ShowDialog();
                 }
             }
             finally
             {
                 dialogOpen = false; preview = null;
-                ApplyIcon(); RenderAll();
+                RenderAll();
             }
         }
 
         internal void PreviewTheme(Theme t) { preview = t; RenderAll(); }
+
+        internal bool SaveTheme(Theme theme, ThemeLibrary library)
+        {
+            Theme previous = Settings.Theme;
+            ThemeLibrary previousLibrary = Settings.CustomThemes;
+            Settings.Theme = theme.Clone(); Settings.CustomThemes = library.Clone();
+            if (Settings.Save()) return true;
+            Settings.Theme = previous; Settings.CustomThemes = previousLibrary;
+            return false;
+        }
 
         // ---------- housekeeping ----------
 
@@ -463,29 +464,12 @@ namespace TouchCompanion
         private void PowerChanged(object sender, PowerModeChangedEventArgs e) { if (e.Mode == PowerModes.Suspend) Defer(StopInput); }
         private void DisplayChanged(object sender, EventArgs e) { Defer(RenderAll); }
 
-        private void ApplyIcon()
+        internal static Bitmap LoadHubImage()
         {
-            Icon old = AppIcon;
-            AppIcon = MakeIcon(Theme);
-            tray.Icon = AppIcon;
-            if (old != null) old.Dispose();
-        }
-
-        private static Icon MakeIcon(Theme t)
-        {
-            using (Bitmap bmp = new Bitmap(32, 32, PixelFormat.Format32bppArgb))
-            {
-                using (Graphics g = Graphics.FromImage(bmp))
-                {
-                    g.SmoothingMode = SmoothingMode.AntiAlias;
-                    g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-                    Bubble.DrawDisc(g, 32, 2f, UiKit.Opaque(t.HubFill), UiKit.Opaque(t.HubRing), false);
-                    Layered.FitText(g, t.HubLabel, t.FontName, UiKit.Opaque(t.HubText), new RectangleF(4, 4, 24, 24), 12f, 6f);
-                }
-                IntPtr h = bmp.GetHicon();
-                try { return (Icon)Icon.FromHandle(h).Clone(); }
-                finally { Native.DestroyIcon(h); }
-            }
+            // .NET Framework cannot reliably convert PNG-compressed ICO frames to bitmaps.
+            // Decode the original artwork directly; the ICO remains the native Windows icon.
+            using (System.IO.Stream stream = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("TouchCompanion.HubImage"))
+            using (Image image = Image.FromStream(stream)) return new Bitmap(image);
         }
 
         private void Exit()
@@ -502,6 +486,7 @@ namespace TouchCompanion
             tray.Visible = false; tray.Dispose();
             foreach (GameButton b in buttons) b.Close();
             hub.Close(); toast.Close();
+            AppIconImage.Dispose(); AppIcon.Dispose();
             ExitThread();
         }
     }

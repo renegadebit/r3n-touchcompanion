@@ -287,6 +287,7 @@ namespace TouchCompanionSetup
         internal SetupForm()
         {
             Text = Setup.Product + " " + Setup.Version + " Setup";
+            Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             Font = new Font("Segoe UI", 11f);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;

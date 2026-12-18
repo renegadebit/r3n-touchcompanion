@@ -1,26 +1,44 @@
-# TouchCompanion
+# R3N TouchCompanion
 
-Floating touchscreen buttons for Windows games. TouchCompanion puts round, see-through buttons over a game that wasn't built for touch. Each button sends a key, a held key, a toggle or a mouse-wheel notch. Place the buttons wherever your thumbs rest, give them icons, and keep a separate layout for each game.
+**Touchscreen controls for Disco Elysium: The Final Cut on a Windows tablet**, plus a general touchscreen overlay for other Windows games that expect a keyboard and mouse.
 
-It runs on the .NET Framework built into Windows 10 and 11. There's nothing to install: no runtime, no admin rights, no network access and no other libraries.
+I made this because I wanted to play Disco Elysium on a Windows tablet. Most of the game is point-and-click, but a few important things need a keyboard or a mouse wheel. TouchCompanion puts round, finger-friendly buttons on top of the game for them:
 
-- **Buttons as circles.** Each button is its own circle that you drag into place. You can hold one while tapping another.
+- **Highlight** holds Tab, so interactive objects stay highlighted until you tap again.
+- **Pause** opens the game menu (Escape).
+- **Zoom + / Zoom −** zoom the view in and out, one mouse-wheel notch per tap.
+
+You can add your own buttons for other keys, such as the journal (J) or inventory (I), and drag every button to wherever your thumbs rest.
+
+## Local play or Steam Remote Play
+
+TouchCompanion always runs on the Windows tablet you're touching. It sends key presses and mouse-wheel input to whichever window is in front: the game itself, or the window showing a stream.
+
+- **Streamed with Steam Remote Play (tested).** I play Disco Elysium: The Final Cut streamed from a PC to a Windows tablet with Steam Remote Play. TouchCompanion runs on the tablet that receives the stream, and its buttons work in the game. This is the setup I've tested.
+- **Running on the tablet itself.** TouchCompanion is designed for this too, but I haven't tested it myself yet. Reports are welcome.
+
+Other games and other streaming clients haven't been tested. TouchCompanion isn't tied to Disco Elysium, so you can make a layout for any Windows game. Some games or clients may handle synthetic input differently.
+
+## Get it
+
+There's no prebuilt download yet. Building it takes one double-click and needs nothing beyond Windows 10 or 11: no SDK, Visual Studio, runtime, installer or admin rights.
+
+1. Download this repository (**Code → Download ZIP**) or clone it, and extract it somewhere you can write to.
+2. Double-click `Build.bat`. It creates `TouchCompanion.exe` with the C# compiler that's included in the Windows .NET Framework.
+3. Start the game, or the Steam Remote Play stream, in **borderless or windowed** mode. Exclusive fullscreen can hide overlays.
+4. Run `TouchCompanion.exe`. Keep the `games` folder next to it: it holds the bundled Disco Elysium layout.
+5. **Tap the game once** so it has keyboard focus, then use the buttons.
+
+## Features
+
+- **Buttons as circles.** Each button is its own see-through circle that you drag into place. You can hold one while tapping another.
+- **Never steals focus.** The game or stream keeps keyboard focus while you tap.
 - **Per-game layouts.** Each game is a folder with a JSON file and its images, easy to share or edit by hand.
 - **Editors built in.** Set up games, buttons, keys, icons and the theme inside the app.
-- **Never steals focus.** The game keeps keyboard focus while you tap.
 - **Themes.** Choose R3N Stealth (default), R3N or Classic, or set your own colours, font, size and opacity.
-- **Disco Elysium included.** A ready-made Disco Elysium: The Final Cut layout ships with the app.
+- **Disco Elysium layout included.** Highlight, Pause and zoom buttons with icons, placed clear of the game's own HUD.
 
-> TouchCompanion is an independent project. It isn't affiliated with or endorsed by any game developer or publisher. Game names are used only to identify the layouts.
-
-## Quick start
-
-1. Download the latest `TouchCompanion-x.y.z.zip` from [Releases](https://github.com/renegadebit/r3n-touchcompanion/releases) and extract it anywhere you can write to.
-2. Start your game in **borderless or windowed** mode. Exclusive fullscreen can hide overlays.
-3. Run `TouchCompanion.exe`. Keep the `games` folder next to it: it holds the bundled layouts.
-4. **Tap the game once** so it has keyboard focus, then use the buttons.
-
-Windows may warn that the program is unrecognised, because the executable isn't code-signed. Choose **More info → Run anyway**, or build it yourself from source (see below).
+> R3N TouchCompanion is an independent project. It isn't affiliated with or endorsed by any game developer or publisher. Game names are used only to identify the layouts.
 
 ## Using it
 
@@ -101,7 +119,7 @@ The theme, the hub position, the active game and the hidden state are saved in `
 
 - **Buttons do nothing.** Tap the game first. Keys go to whichever window is in front, and TouchCompanion never takes focus away from it.
 - **Game runs as administrator.** A normal app can't send input to an elevated window. Run both normally.
-- **Keys don't reach a streaming client (e.g. Steam Remote Play).** Run TouchCompanion on the device you touch, and try `"useScanCodes": false`.
+- **Keys don't reach the game through a stream.** Run TouchCompanion on the tablet that receives the stream, not on the PC running the game, and tap the stream window so it's in front. Steam Remote Play with Disco Elysium has been tested. If another client ignores the keys, try `"useScanCodes": false`.
 - **Overlay hidden.** Switch the game to borderless or windowed mode.
 - **Taps missed.** Turn on **Log touch input**, try again, and attach `%LOCALAPPDATA%\TouchCompanion\input.log` to an issue.
 - **A key seems stuck.** Toggled keys are released when you turn controls off, switch window, switch game, lock the PC or close the app. If the app is force-closed, press the key on a keyboard.
